@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "Contos",
+    "slug": "contos",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#fbf8f2",
+    "ios": {
+      "bundleIdentifier": "com.jooemanoel.contos"
+    },
+    "android": {
+      "package": "com.jooemanoel.contos",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#b4532a",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "permissions": [
+        "android.permission.REQUEST_INSTALL_PACKAGES"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#b4532a",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#1b1a18"
+          }
+        }
+      ],
+      [
+        "./plugins/cmake-recente",
+        {
+          "versao": "3.31.6"
+        }
+      ]
+    ]
+  }
+}
