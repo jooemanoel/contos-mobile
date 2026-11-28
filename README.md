@@ -10,6 +10,21 @@ GitHub Pages; o app baixa a biblioteca ao abrir e lê tudo **offline**.
 - Guarda onde a leitura parou, mostra "Continuar lendo" e marca os contos lidos.
 - Contos novos aparecem sem APK novo: o app consulta o `catalogo.json` ao abrir.
 
+## Telas
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/prints/lista.png" width="220" alt="Lista de contos com Continuar lendo e filtro por categoria"><br>Lista, com "Continuar lendo"</td>
+    <td align="center"><img src="docs/prints/filtro.png" width="220" alt="Lista filtrada pela categoria Contos de fadas"><br>Filtro por categoria</td>
+    <td align="center"><img src="docs/prints/leitura-sepia.png" width="220" alt="Início do conto A ovelha perdida no tema sépia"><br>Leitura (tema sépia)</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/prints/ilustracao.png" width="220" alt="Ilustração da fada madrinha no meio do texto da Gata Borralheira"><br>Ilustração no meio do texto</td>
+    <td align="center"><img src="docs/prints/maiusculas.png" width="220" alt="Texto em letras maiúsculas"><br>MAIÚSCULAS (letra de forma)</td>
+    <td align="center"><img src="docs/prints/escuro.png" width="220" alt="A mesma ilustração no tema escuro"><br>Tema escuro</td>
+  </tr>
+</table>
+
 ## Como funciona
 
 ```mermaid
