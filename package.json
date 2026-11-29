@@ -1,6 +1,6 @@
 {
   "name": "contos-mobile",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "main": "index.js",
   "private": true,
   "description": "Contos: leitor de contos infantis ilustrados, com a biblioteca baixada do GitHub Pages e lida offline (React Native/Expo)",
