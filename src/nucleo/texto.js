@@ -39,11 +39,17 @@ export function proporcaoSvg(svg) {
 }
 
 /** Lista com uma seção por categoria (na ordem da biblioteca), só as que têm contos. */
-export function agruparPorCategoria(biblioteca, filtro = null) {
+export function agruparPorCategoria(biblioteca) {
   return (biblioteca?.categorias ?? [])
-    .filter((c) => !filtro || c.id === filtro)
     .map((c) => ({ categoria: c, contos: biblioteca.contos.filter((x) => x.categoria === c.id) }))
     .filter((s) => s.contos.length > 0);
+}
+
+/** "20 contos · 3 lidos" (sem a segunda parte se nenhum foi lido). */
+export function descreverCategoria(contos, progresso) {
+  const lidos = contos.filter((c) => progresso?.contos?.[c.id]?.lido).length;
+  const total = `${contos.length} conto${contos.length === 1 ? "" : "s"}`;
+  return lidos ? `${total} · ${lidos} lido${lidos === 1 ? "" : "s"}` : total;
 }
 
 /** Próximo conto da mesma categoria (ou null se for o último). */

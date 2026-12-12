@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   agruparPorCategoria,
   bibliotecaValida,
+  descreverCategoria,
   descreverConto,
   exibir,
   fracaoRolagem,
@@ -47,7 +48,13 @@ test("tamanho e tema", () => {
 test("agruparPorCategoria mantém a ordem e omite categorias vazias", () => {
   const s = agruparPorCategoria(BIB);
   assert.deepEqual(s.map((x) => [x.categoria.id, x.contos.map((c) => c.id)]), [["a", ["a1", "a2"]], ["b", ["b1"]]]);
-  assert.deepEqual(agruparPorCategoria(BIB, "b").map((x) => x.categoria.id), ["b"]);
+});
+
+test("descreverCategoria conta os contos e os lidos", () => {
+  const contos = agruparPorCategoria(BIB)[0].contos;
+  assert.equal(descreverCategoria(contos, { contos: {} }), "2 contos");
+  assert.equal(descreverCategoria(contos, { contos: { a1: { lido: true }, a2: { lido: false } } }), "2 contos · 1 lido");
+  assert.equal(descreverCategoria(contos.slice(0, 1), { contos: {} }), "1 conto");
 });
 
 test("proximoDaCategoria", () => {

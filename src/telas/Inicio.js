@@ -1,24 +1,21 @@
-// Tela inicial: "continuar lendo", filtro por categoria e a lista de contos com a capa.
-import { useMemo, useState } from "react";
-import { Pressable, SectionList, Text, View } from "react-native";
+// Tela inicial: "continuar lendo" e as categorias. Os contos só aparecem depois de escolher
+// uma categoria (telas/Categoria.js), para cada família ir direto ao que quer ler.
+import { useMemo } from "react";
+import { FlatList, Pressable, Text, View } from "react-native";
 import AvisoAtualizacao from "../componentes/AvisoAtualizacao";
-import { Botao, Chips, Ilustracao, Mensagem, Progresso } from "../componentes/basicos";
+import { Botao, Ilustracao, Mensagem, Progresso } from "../componentes/basicos";
 import { usePreferencias } from "../estado/preferencias";
 import { useEstilos } from "../estilos";
-import { agruparPorCategoria, descreverConto } from "../nucleo/texto.js";
+import { agruparPorCategoria, descreverCategoria } from "../nucleo/texto.js";
 
-export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar, aoAbrir }) {
+export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar, aoAbrir, aoAbrirCategoria }) {
   const { e, cores } = useEstilos();
   const { progresso } = usePreferencias();
-  const [filtro, setFiltro] = useState(null);
-  const secoes = useMemo(() => agruparPorCategoria(biblioteca, filtro).map((s) => ({ ...s, data: s.contos })), [biblioteca, filtro]);
+  const secoes = useMemo(() => agruparPorCategoria(biblioteca), [biblioteca]);
 
   const ultimo = biblioteca.contos.find((c) => c.id === progresso.ultimo);
   const pUltimo = ultimo ? progresso.contos[ultimo.id] : null;
   const mostrarContinuar = ultimo && pUltimo && !pUltimo.lido && pUltimo.fracao > 0.02;
-  const lidos = biblioteca.contos.filter((c) => progresso.contos[c.id]?.lido).length;
-
-  const opcoes = [{ valor: null, rotulo: "Todos" }, ...biblioteca.categorias.map((c) => ({ valor: c.id, rotulo: c.nome }))];
 
   const cabecalho = (
     <View style={{ paddingTop: 4 }}>
@@ -36,11 +33,7 @@ export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar,
           <Progresso fracao={pUltimo.fracao} />
         </Pressable>
       ) : null}
-      {biblioteca.categorias.length > 1 ? (
-        <View style={{ marginTop: 14 }}>
-          <Chips opcoes={opcoes} valor={filtro} aoMudar={setFiltro} />
-        </View>
-      ) : null}
+      {secoes.length ? <Text style={e.secao}>O que vamos ler hoje?</Text> : null}
     </View>
   );
 
@@ -51,57 +44,45 @@ export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar,
     </View>
   );
 
-  const rodape = biblioteca.contos.length ? (
+  const rodape = secoes.length ? (
     <View style={{ marginTop: 24, gap: 12, alignItems: "flex-start" }}>
-      <Text style={e.textoSuave}>
-        {biblioteca.contos.length} contos · {lidos} lido{lidos === 1 ? "" : "s"}
-      </Text>
+      <Text style={e.textoSuave}>Ao todo, {descreverCategoria(biblioteca.contos, progresso)}</Text>
       <Botao secundario titulo={atualizando ? "Buscando..." : "Buscar contos novos"} desativado={atualizando} onPress={aoAtualizar} />
     </View>
   ) : null;
 
   return (
-    <SectionList
-      sections={secoes}
-      keyExtractor={(c) => c.id}
+    <FlatList
+      data={secoes}
+      keyExtractor={(s) => s.categoria.id}
       contentContainerStyle={e.pagina}
-      stickySectionHeadersEnabled={false}
       ListHeaderComponent={cabecalho}
       ListEmptyComponent={vazio}
       ListFooterComponent={rodape}
-      renderSectionHeader={({ section }) => <Text style={e.secao}>{section.categoria.nome}</Text>}
-      renderItem={({ item }) => <CartaoConto conto={item} p={progresso.contos[item.id]} aoAbrir={() => aoAbrir(item)} />}
+      renderItem={({ item }) => <CartaoCategoria secao={item} progresso={progresso} aoAbrir={() => aoAbrirCategoria(item.categoria.id)} />}
     />
   );
 }
 
-function CartaoConto({ conto, p, aoAbrir }) {
+/** Cartão da categoria, com a capa do primeiro conto como desenho. */
+function CartaoCategoria({ secao, progresso, aoAbrir }) {
   const { e, cores } = useEstilos();
-  const lendo = p && !p.lido && p.fracao > 0.02;
+  const { categoria, contos } = secao;
+  const situacao = descreverCategoria(contos, progresso);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${conto.titulo}. ${conto.resumo}${p?.lido ? " Já lido." : ""}`}
+      accessibilityLabel={`${categoria.nome}. ${categoria.descricao ?? ""}. ${situacao}`}
       onPress={aoAbrir}
       style={({ pressed }) => [e.cartaoConto, { opacity: pressed ? 0.85 : 1 }]}
     >
       <View style={{ borderRadius: 10, overflow: "hidden", borderWidth: 1, borderColor: cores.borda }}>
-        <Ilustracao svg={conto.capa} largura={104} fundo={cores.superficie} />
+        <Ilustracao svg={contos[0].capa} largura={104} fundo={cores.superficie} />
       </View>
       <View style={{ flex: 1, gap: 3 }}>
-        <Text style={[e.texto, { fontFamily: "AtkinsonNegrito", fontSize: 17 }]}>{conto.titulo}</Text>
-        <Text style={[e.textoSuave, { fontSize: 14 }]} numberOfLines={3}>
-          {conto.resumo}
-        </Text>
-        <Text style={[e.textoSuave, { fontSize: 13, color: p?.lido ? cores.certo : cores.textoSuave }]}>
-          {p?.lido ? "✓ Lido · " : ""}
-          {descreverConto(conto)}
-        </Text>
-        {lendo ? (
-          <View style={{ marginTop: 4 }}>
-            <Progresso fracao={p.fracao} altura={3} />
-          </View>
-        ) : null}
+        <Text style={[e.texto, { fontFamily: "AtkinsonNegrito", fontSize: 18 }]}>{categoria.nome}</Text>
+        {categoria.descricao ? <Text style={[e.textoSuave, { fontSize: 14 }]}>{categoria.descricao}</Text> : null}
+        <Text style={[e.textoSuave, { fontSize: 13 }]}>{situacao}</Text>
       </View>
     </Pressable>
   );

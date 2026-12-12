@@ -61,29 +61,6 @@ export function BotaoBarra({ texto, rotulo, onPress, ativo, estiloTexto }) {
   );
 }
 
-/** Chips de escolha única: opcoes = [{ valor, rotulo }]. */
-export function Chips({ opcoes, valor, aoMudar }) {
-  const { e } = useEstilos();
-  return (
-    <View style={e.linha} accessibilityRole="radiogroup">
-      {opcoes.map((o) => {
-        const ativo = o.valor === valor;
-        return (
-          <Pressable
-            key={String(o.valor)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: ativo }}
-            onPress={() => aoMudar(o.valor)}
-            style={({ pressed }) => [e.chip, ativo && e.chipAtivo, { opacity: pressed ? 0.75 : 1 }]}
-          >
-            <Text style={[e.chipTexto, ativo && e.chipTextoAtivo]}>{o.rotulo}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 /**
  * Ilustração em SVG: o traço sai na cor do texto e o fundo das figuras na cor de fundo,
  * então o mesmo desenho funciona nos temas claro, sépia e escuro.

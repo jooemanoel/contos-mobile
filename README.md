@@ -4,7 +4,7 @@ App Android (React Native + Expo SDK 58) para **ler contos infantis ilustrados**
 Os contos ficam no repositório [contos](https://github.com/jooemanoel/contos) e são publicados no
 GitHub Pages; o app baixa a biblioteca ao abrir e lê tudo **offline**.
 
-- Contos por categoria: histórias bíblicas, contos históricos, contos de fadas, fábulas, folclore brasileiro e ficção.
+- A tela inicial mostra só as **categorias**; os contos aparecem depois de escolher uma. A ordem e os nomes vêm do [categorias.json](https://github.com/jooemanoel/contos/blob/main/categorias.json) do repositório contos.
 - Leitura com letra **Atkinson Hyperlegible**, botões **A− / A+** (7 tamanhos), opção de **MAIÚSCULAS** (letra de forma) e tema do aparelho, claro, sépia ou escuro.
 - Ilustrações em traço (SVG) que acompanham o tema: o traço usa a cor do texto e o fundo das figuras usa a cor de fundo.
 - Guarda onde a leitura parou, mostra "Continuar lendo" e marca os contos lidos.
@@ -14,8 +14,8 @@ GitHub Pages; o app baixa a biblioteca ao abrir e lê tudo **offline**.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/prints/lista.png" width="220" alt="Lista de contos com Continuar lendo e filtro por categoria"><br>Lista, com "Continuar lendo"</td>
-    <td align="center"><img src="docs/prints/filtro.png" width="220" alt="Lista filtrada pela categoria Contos de fadas"><br>Filtro por categoria</td>
+    <td align="center"><img src="docs/prints/categorias.png" width="220" alt="Tela inicial com as categorias"><br>Tela inicial: categorias</td>
+    <td align="center"><img src="docs/prints/contos.png" width="220" alt="Contos da categoria Contos de fadas"><br>Contos da categoria</td>
     <td align="center"><img src="docs/prints/leitura-sepia.png" width="220" alt="Início do conto A ovelha perdida no tema sépia"><br>Leitura (tema sépia)</td>
   </tr>
   <tr>
@@ -70,8 +70,9 @@ Depois, `npm prune` (não deixe esses pacotes no `package.json`).
 ## Estrutura
 
 ```
-App.js                        fontes, lista ↔ leitura, busca da biblioteca ao abrir
-src/telas/Inicio.js           continuar lendo, filtro por categoria, cartões com a capa
+App.js                        fontes, categorias → contos → leitura, busca da biblioteca ao abrir
+src/telas/Inicio.js           continuar lendo e as categorias
+src/telas/Categoria.js        contos da categoria, cartões com a capa
 src/telas/Leitura.js          texto + ilustrações, A−/A+, maiúsculas, tema, posição da leitura
 src/estado/preferencias.js    contexto com preferências e progresso (gravados em arquivo)
 src/servicos/armazenamento.js biblioteca (Pages + embutida), preferências, progresso

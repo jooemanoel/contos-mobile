@@ -1,4 +1,4 @@
-// Componente raiz: lista de contos ↔ leitura. Carrega a fonte, busca a biblioteca nova ao
+// Componente raiz: categorias → contos da categoria → leitura. Carrega a fonte, busca a biblioteca nova ao
 // abrir (sem avisar se estiver offline) e trata o botão voltar do Android.
 import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold, useFonts } from "@expo-google-fonts/atkinson-hyperlegible";
 import * as SplashScreen from "expo-splash-screen";
@@ -12,6 +12,7 @@ import { ProvedorPreferencias } from "./src/estado/preferencias";
 import { FONTE, FONTE_NEGRITO, useEstilos } from "./src/estilos";
 import { proximoDaCategoria } from "./src/nucleo/texto.js";
 import { atualizarBiblioteca, bibliotecaLocal } from "./src/servicos/armazenamento";
+import Categoria from "./src/telas/Categoria";
 import Inicio from "./src/telas/Inicio";
 import Leitura from "./src/telas/Leitura";
 
@@ -37,6 +38,8 @@ function Aplicativo() {
   const margens = useSafeAreaInsets();
   const [biblioteca, setBiblioteca] = useState(bibliotecaLocal);
   const [aberto, setAberto] = useState(null); // id do conto na tela
+  const [idCategoria, setIdCategoria] = useState(null); // categoria escolhida (null = tela inicial)
+  const rolagemCategoria = useRef(0); // posição da lista de contos, para voltar a ela depois da leitura
   const [atualizando, setAtualizando] = useState(false);
   const [mensagem, setMensagem] = useState(null);
   const atual = useRef(biblioteca); // a atualização compara com a biblioteca do momento
@@ -73,11 +76,13 @@ function Aplicativo() {
     return () => clearTimeout(t);
   }, [atualizar]);
 
+  // Leitura → de onde veio (categoria ou tela inicial); categoria → tela inicial.
   const voltar = useCallback(() => {
-    if (!aberto) return false;
-    setAberto(null);
+    if (aberto) setAberto(null);
+    else if (idCategoria) setIdCategoria(null);
+    else return false;
     return true;
-  }, [aberto]);
+  }, [aberto, idCategoria]);
 
   useEffect(() => {
     const s = BackHandler.addEventListener("hardwareBackPress", voltar);
@@ -85,6 +90,12 @@ function Aplicativo() {
   }, [voltar]);
 
   const conto = biblioteca.contos.find((c) => c.id === aberto);
+  const categoria = biblioteca.categorias.find((c) => c.id === idCategoria);
+  const abrirCategoria = (id) => {
+    setMensagem(null);
+    rolagemCategoria.current = 0;
+    setIdCategoria(id);
+  };
   const abrir = (c) => {
     setMensagem(null);
     setAberto(c.id);
@@ -102,11 +113,18 @@ function Aplicativo() {
           aoVoltar={voltar}
           aoAbrir={abrir}
         />
+      ) : categoria ? (
+        <>
+          <Barra titulo={categoria.nome} aoVoltar={voltar} />
+          <View style={{ flex: 1 }}>
+            <Categoria categoria={categoria} contos={biblioteca.contos.filter((c) => c.categoria === categoria.id)} rolagemRef={rolagemCategoria} aoAbrir={abrir} />
+          </View>
+        </>
       ) : (
         <>
           <Barra titulo="Contos" />
           <View style={{ flex: 1 }}>
-            <Inicio biblioteca={biblioteca} mensagem={mensagem} atualizando={atualizando} aoAtualizar={() => atualizar(true)} aoAbrir={abrir} />
+            <Inicio biblioteca={biblioteca} mensagem={mensagem} atualizando={atualizando} aoAtualizar={() => atualizar(true)} aoAbrir={abrir} aoAbrirCategoria={abrirCategoria} />
           </View>
         </>
       )}
