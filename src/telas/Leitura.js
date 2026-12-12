@@ -1,20 +1,18 @@
-// Tela de leitura: capa, título, texto e ilustrações. Na barra, A−/A+ (tamanho da letra),
-// Aa (maiúsculas, a letra de forma da alfabetização) e o tema (aparelho, claro, sépia, escuro).
+// Tela de leitura: capa, título, texto e ilustrações. O tamanho da letra, as maiúsculas e o
+// tema ficam na barra inferior (componentes/BarraInferior.js).
 // Guarda onde a leitura parou (fração da rolagem) e volta para lá ao abrir de novo.
 // Depois do "Fim", as perguntas do conto, com a resposta revelada por um toque.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
-import { Barra, Botao, BotaoBarra, Ilustracao } from "../componentes/basicos";
+import { Botao, Ilustracao } from "../componentes/basicos";
 import { usePreferencias } from "../estado/preferencias";
 import { useEstilos } from "../estilos";
-import { FRACAO_LIDO, NOMES_TEMAS, TAMANHOS, descreverConto, exibir, fracaoRolagem, limitarTamanho, proximoTema } from "../nucleo/texto.js";
-
-const ICONE_TEMA = { sistema: "◐", claro: "☀", sepia: "☕", escuro: "☾" };
+import { FRACAO_LIDO, descreverConto, fracaoRolagem } from "../nucleo/texto.js";
 
 export default function Leitura({ conto, nomeCategoria, proximo, aoVoltar, aoAbrir }) {
-  const { e } = useEstilos();
-  const { preferencias, mudarPreferencias, progresso, atualizarConto } = usePreferencias();
-  const { tamanho, maiusculas, tema } = preferencias;
+  const { e, t } = useEstilos();
+  const { preferencias, progresso, atualizarConto } = usePreferencias();
+  const { tamanho, maiusculas } = preferencias;
 
   const rolagem = useRef(null);
   const medidas = useRef({ conteudo: 0, tela: 0 });
@@ -64,21 +62,8 @@ export default function Leitura({ conto, nomeCategoria, proximo, aoVoltar, aoAbr
     atualizarConto(conto.id, { fracao: 0 });
   }
 
-  const t = (texto) => exibir(texto, maiusculas);
-
   return (
     <View style={{ flex: 1 }}>
-      <Barra titulo="" aoVoltar={aoVoltar}>
-        <BotaoBarra texto="A−" rotulo="Diminuir a letra" onPress={() => mudarPreferencias({ tamanho: limitarTamanho(tamanho - 1) })} />
-        <BotaoBarra texto="A+" rotulo="Aumentar a letra" onPress={() => mudarPreferencias({ tamanho: limitarTamanho(tamanho + 1) })} estiloTexto={{ fontSize: 23 }} />
-        <BotaoBarra texto={maiusculas ? "AA" : "Aa"} rotulo="Letra maiúscula" ativo={maiusculas} onPress={() => mudarPreferencias({ maiusculas: !maiusculas })} />
-        <BotaoBarra
-          texto={ICONE_TEMA[tema] ?? "◐"}
-          rotulo={`Tema: ${NOMES_TEMAS[tema]}. Toque para trocar.`}
-          onPress={() => mudarPreferencias({ tema: proximoTema(tema) })}
-          estiloTexto={{ fontSize: 22 }}
-        />
-      </Barra>
       <ScrollView
         ref={rolagem}
         contentContainerStyle={e.pagina}
@@ -114,7 +99,6 @@ export default function Leitura({ conto, nomeCategoria, proximo, aoVoltar, aoAbr
           <Botao secundario titulo="Voltar para a lista" onPress={aoVoltar} />
           <Botao secundario titulo="Ler de novo" onPress={lerDeNovo} />
         </View>
-        <Text style={[e.textoSuave, { marginTop: 24, textAlign: "center" }]}>Letra: {TAMANHOS[tamanho]}</Text>
       </ScrollView>
     </View>
   );

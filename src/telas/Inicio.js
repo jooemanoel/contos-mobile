@@ -9,7 +9,7 @@ import { useEstilos } from "../estilos";
 import { agruparPorCategoria, descreverCategoria } from "../nucleo/texto.js";
 
 export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar, aoAbrir, aoAbrirCategoria }) {
-  const { e, cores } = useEstilos();
+  const { e, cores, t } = useEstilos();
   const { progresso } = usePreferencias();
   const secoes = useMemo(() => agruparPorCategoria(biblioteca), [biblioteca]);
 
@@ -29,11 +29,11 @@ export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar,
           style={({ pressed }) => [e.cartao, { marginTop: 12, borderColor: cores.destaque, gap: 8, opacity: pressed ? 0.85 : 1 }]}
         >
           <Text style={[e.textoSuave, { color: cores.destaque, fontFamily: "AtkinsonNegrito", letterSpacing: 1 }]}>CONTINUAR LENDO</Text>
-          <Text style={[e.texto, { fontFamily: "AtkinsonNegrito", fontSize: 18 }]}>{ultimo.titulo}</Text>
+          <Text style={[e.texto, { fontFamily: "AtkinsonNegrito", fontSize: 18 }]}>{t(ultimo.titulo)}</Text>
           <Progresso fracao={pUltimo.fracao} />
         </Pressable>
       ) : null}
-      {secoes.length ? <Text style={e.secao}>O que vamos ler hoje?</Text> : null}
+      {secoes.length ? <Text style={[e.titulo, { marginTop: 12, marginBottom: 14 }]}>{t("O que vamos ler hoje?")}</Text> : null}
     </View>
   );
 
@@ -66,7 +66,7 @@ export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar,
 
 /** Cartão da categoria, com a capa do primeiro conto como desenho. */
 function CartaoCategoria({ secao, progresso, aoAbrir }) {
-  const { e, cores } = useEstilos();
+  const { e, cores, t } = useEstilos();
   const { categoria, contos } = secao;
   const situacao = descreverCategoria(contos, progresso);
   return (
@@ -80,9 +80,9 @@ function CartaoCategoria({ secao, progresso, aoAbrir }) {
         <Ilustracao svg={contos[0].capa} largura={104} fundo={cores.superficie} />
       </View>
       <View style={{ flex: 1, gap: 3 }}>
-        <Text style={[e.texto, { fontFamily: "AtkinsonNegrito", fontSize: 18 }]}>{categoria.nome}</Text>
-        {categoria.descricao ? <Text style={[e.textoSuave, { fontSize: 14 }]}>{categoria.descricao}</Text> : null}
-        <Text style={[e.textoSuave, { fontSize: 13 }]}>{situacao}</Text>
+        <Text style={e.itemTitulo}>{t(categoria.nome)}</Text>
+        {categoria.descricao ? <Text style={e.itemTexto}>{t(categoria.descricao)}</Text> : null}
+        <Text style={e.itemMeta}>{situacao}</Text>
       </View>
     </Pressable>
   );

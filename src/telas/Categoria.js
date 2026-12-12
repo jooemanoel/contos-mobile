@@ -8,7 +8,7 @@ import { descreverConto } from "../nucleo/texto.js";
 
 /** rolagemRef: ref do App com a posição da lista, para voltar ao mesmo ponto depois da leitura. */
 export default function Categoria({ categoria, contos, rolagemRef, aoAbrir }) {
-  const { e } = useEstilos();
+  const { e, t } = useEstilos();
   const { progresso } = usePreferencias();
   const lista = useRef(null);
   const restaurar = useRef(true);
@@ -28,14 +28,21 @@ export default function Categoria({ categoria, contos, rolagemRef, aoAbrir }) {
         rolagemRef.current = ev.nativeEvent.contentOffset.y;
       }}
       scrollEventThrottle={100}
-      ListHeaderComponent={categoria.descricao ? <Text style={[e.textoSuave, { marginTop: 8, marginBottom: 14 }]}>{categoria.descricao}</Text> : null}
+      ListHeaderComponent={
+        <View style={{ marginTop: 8, marginBottom: 14, gap: 4 }}>
+          <Text style={e.titulo} accessibilityRole="header">
+            {t(categoria.nome)}
+          </Text>
+          {categoria.descricao ? <Text style={e.itemTexto}>{t(categoria.descricao)}</Text> : null}
+        </View>
+      }
       renderItem={({ item }) => <CartaoConto conto={item} p={progresso.contos[item.id]} aoAbrir={() => aoAbrir(item)} />}
     />
   );
 }
 
 function CartaoConto({ conto, p, aoAbrir }) {
-  const { e, cores } = useEstilos();
+  const { e, cores, t } = useEstilos();
   const lendo = p && !p.lido && p.fracao > 0.02;
   return (
     <Pressable
@@ -48,11 +55,11 @@ function CartaoConto({ conto, p, aoAbrir }) {
         <Ilustracao svg={conto.capa} largura={104} fundo={cores.superficie} />
       </View>
       <View style={{ flex: 1, gap: 3 }}>
-        <Text style={[e.texto, { fontFamily: "AtkinsonNegrito", fontSize: 17 }]}>{conto.titulo}</Text>
-        <Text style={[e.textoSuave, { fontSize: 14 }]} numberOfLines={3}>
-          {conto.resumo}
+        <Text style={e.itemTitulo}>{t(conto.titulo)}</Text>
+        <Text style={e.itemTexto} numberOfLines={3}>
+          {t(conto.resumo)}
         </Text>
-        <Text style={[e.textoSuave, { fontSize: 13, color: p?.lido ? cores.certo : cores.textoSuave }]}>
+        <Text style={[e.itemMeta, p?.lido && { color: cores.certo }]}>
           {p?.lido ? "✓ Lido · " : ""}
           {descreverConto(conto)}
         </Text>

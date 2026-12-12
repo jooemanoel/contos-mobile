@@ -1,9 +1,14 @@
 // Cores, fontes e estilos do app. O tema (sistema, claro, sépia ou escuro) e o tamanho da
-// letra vêm das preferências (estado/preferencias.js).
+// letra vêm das preferências (estado/preferencias.js). As barras e janelas seguem o modelo da
+// Bíblia e do Aulas; cada app tem a sua cor, e a do Contos é o terracota.
 import { useMemo } from "react";
 import { StyleSheet, useColorScheme } from "react-native";
 import { usePreferencias } from "./estado/preferencias";
-import { TAMANHOS } from "./nucleo/texto.js";
+import { TAMANHOS, exibir } from "./nucleo/texto.js";
+
+export const ALTURA_BARRA = 56;
+export const ALTURA_RODAPE = 64;
+export const LARGURA = 760; // coluna do conteúdo em telas largas
 
 export const CORES = {
   claro: {
@@ -21,6 +26,13 @@ export const CORES = {
     avisoFundo: "#fff1cf",
     erro: "#b3261e",
     erroFundo: "#fbe9e7",
+    superficie2: "#f3ebe0",
+    realce: "#f9d8c8",
+    sobreRealce: "#3a1404",
+    barra: "#b4532a",
+    sobreBarra: "#ffffff",
+    botaoBarra: "rgba(255,255,255,0.14)",
+    botaoBarraAtivo: "rgba(255,255,255,0.26)",
   },
   sepia: {
     nome: "sepia",
@@ -37,6 +49,13 @@ export const CORES = {
     avisoFundo: "#f7e2b0",
     erro: "#a3341a",
     erroFundo: "#f6d9c8",
+    superficie2: "#ecdcbc",
+    realce: "#efcba6",
+    sobreRealce: "#3d1d08",
+    barra: "#8f4520",
+    sobreBarra: "#fff4e2",
+    botaoBarra: "rgba(255,255,255,0.14)",
+    botaoBarraAtivo: "rgba(255,255,255,0.26)",
   },
   escuro: {
     nome: "escuro",
@@ -53,6 +72,13 @@ export const CORES = {
     avisoFundo: "#3a2e12",
     erro: "#ff8a80",
     erroFundo: "#3a1a18",
+    superficie2: "#312e28",
+    realce: "#63301a",
+    sobreRealce: "#ffdccb",
+    barra: "#2b2420",
+    sobreBarra: "#f3d9cb",
+    botaoBarra: "rgba(255,255,255,0.07)",
+    botaoBarraAtivo: "rgba(255,255,255,0.16)",
   },
 };
 
@@ -84,26 +110,30 @@ export function useEstilos() {
   const tema = useTema();
   const { preferencias } = usePreferencias();
   const tamanho = TAMANHOS[preferencias.tamanho] ?? TAMANHOS[2];
+  const { maiusculas } = preferencias;
   return useMemo(() => {
     const cores = CORES[tema] ?? CORES.claro;
-    return { cores, tamanho, e: criarEstilos(cores, tamanho) };
-  }, [tema, tamanho]);
+    // t: o texto como deve aparecer (em maiúsculas, se a opção estiver ligada)
+    return { cores, tamanho, e: criarEstilos(cores, tamanho), t: (texto) => exibir(texto, maiusculas) };
+  }, [tema, tamanho, maiusculas]);
 }
 
 function criarEstilos(c, tamanho) {
   const cartao = { backgroundColor: c.superficie, borderWidth: 1, borderColor: c.borda, borderRadius: 14, padding: 14 };
+  // Listas e janelas também acompanham o A−/A+, mas crescem menos do que a leitura.
+  const escala = Math.min(1.3, Math.max(0.9, tamanho / 20));
+  const letra = (n) => ({ fontSize: Math.round(n * escala), lineHeight: Math.round(n * escala * 1.35) });
   return StyleSheet.create(
     comFonte({
       app: { flex: 1, backgroundColor: c.fundo },
-      pagina: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 48, width: "100%", maxWidth: 680, alignSelf: "center" },
-      barra: { flexDirection: "row", alignItems: "center", gap: 4, paddingHorizontal: 8, minHeight: 56, borderBottomWidth: 1, borderColor: c.borda, backgroundColor: c.superficie },
-      barraTitulo: { flex: 1, color: c.texto, fontSize: 20, fontWeight: "700", paddingHorizontal: 6 },
-      botaoBarra: { minWidth: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
-      botaoBarraTexto: { color: c.destaque, fontSize: 19, fontWeight: "700" },
+      pagina: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 48, width: "100%", maxWidth: LARGURA, alignSelf: "center" },
       titulo: { color: c.texto, fontSize: 24, fontWeight: "700", lineHeight: 30 },
       secao: { color: c.texto, fontSize: 19, fontWeight: "700", marginTop: 22, marginBottom: 8 },
       texto: { color: c.texto, fontSize: 16, lineHeight: 23 },
       textoSuave: { color: c.textoSuave, fontSize: 14, lineHeight: 20 },
+      itemTitulo: { color: c.texto, ...letra(17), fontWeight: "700" },
+      itemTexto: { color: c.textoSuave, ...letra(14) },
+      itemMeta: { color: c.textoSuave, ...letra(13) },
       cartao,
       cartaoConto: { ...cartao, flexDirection: "row", gap: 12, marginBottom: 10, padding: 10, alignItems: "center" },
       linha: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },

@@ -31,36 +31,6 @@ export function Mensagem({ tipo = "erro", children }) {
   );
 }
 
-/** Barra superior com "voltar", título e botões à direita. */
-export function Barra({ titulo, aoVoltar, children }) {
-  const { e } = useEstilos();
-  return (
-    <View style={e.barra}>
-      {aoVoltar ? <BotaoBarra texto="‹" rotulo="Voltar" onPress={aoVoltar} estiloTexto={{ fontSize: 30, lineHeight: 34 }} /> : null}
-      <Text style={e.barraTitulo} numberOfLines={1}>
-        {titulo}
-      </Text>
-      {children}
-    </View>
-  );
-}
-
-export function BotaoBarra({ texto, rotulo, onPress, ativo, estiloTexto }) {
-  const { e, cores } = useEstilos();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={rotulo}
-      accessibilityState={ativo != null ? { selected: !!ativo } : undefined}
-      onPress={onPress}
-      hitSlop={4}
-      style={({ pressed }) => [e.botaoBarra, ativo && { backgroundColor: cores.destaque }, { opacity: pressed ? 0.6 : 1 }]}
-    >
-      <Text style={[e.botaoBarraTexto, ativo && { color: cores.sobreDestaque }, estiloTexto]}>{texto}</Text>
-    </Pressable>
-  );
-}
-
 /**
  * Ilustração em SVG: o traço sai na cor do texto e o fundo das figuras na cor de fundo,
  * então o mesmo desenho funciona nos temas claro, sépia e escuro.

@@ -52,11 +52,12 @@ export function descreverCategoria(contos, progresso) {
   return lidos ? `${total} · ${lidos} lido${lidos === 1 ? "" : "s"}` : total;
 }
 
-/** Próximo conto da mesma categoria (ou null se for o último). */
-export function proximoDaCategoria(biblioteca, conto) {
+/** Contos anterior e próximo da mesma categoria (null no começo e no fim). */
+export function vizinhosDaCategoria(biblioteca, conto) {
+  if (!conto) return { anterior: null, proximo: null };
   const mesma = (biblioteca?.contos ?? []).filter((c) => c.categoria === conto.categoria);
   const i = mesma.findIndex((c) => c.id === conto.id);
-  return i >= 0 && i < mesma.length - 1 ? mesma[i + 1] : null;
+  return { anterior: mesma[i - 1] ?? null, proximo: i >= 0 ? (mesma[i + 1] ?? null) : null };
 }
 
 /** "5 min · 4+" e, se houver, "· parte 2". */

@@ -9,10 +9,10 @@ import {
   fracaoRolagem,
   limitarTamanho,
   proporcaoSvg,
-  proximoDaCategoria,
   proximoTema,
   svgDoTema,
   TAMANHOS,
+  vizinhosDaCategoria,
 } from "../src/nucleo/texto.js";
 
 const conto = (id, categoria, extra = {}) => ({ id, categoria, titulo: id, minutos: 5, idade: "4+", blocos: [], ...extra });
@@ -57,9 +57,11 @@ test("descreverCategoria conta os contos e os lidos", () => {
   assert.equal(descreverCategoria(contos.slice(0, 1), { contos: {} }), "1 conto");
 });
 
-test("proximoDaCategoria", () => {
-  assert.equal(proximoDaCategoria(BIB, BIB.contos[0]).id, "a2");
-  assert.equal(proximoDaCategoria(BIB, BIB.contos[2]), null);
+test("vizinhosDaCategoria", () => {
+  const ids = (c) => Object.values(vizinhosDaCategoria(BIB, c)).map((x) => x?.id ?? null);
+  assert.deepEqual(ids(BIB.contos[0]), [null, "a2"]);
+  assert.deepEqual(ids(BIB.contos[2]), ["a1", null]);
+  assert.deepEqual(ids(null), [null, null]);
 });
 
 test("descreverConto e fracaoRolagem", () => {

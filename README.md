@@ -4,6 +4,7 @@ App Android (React Native + Expo SDK 58) para **ler contos infantis ilustrados**
 Os contos ficam no repositório [contos](https://github.com/jooemanoel/contos) e são publicados no
 GitHub Pages; o app baixa a biblioteca ao abrir e lê tudo **offline**.
 
+- Visual no modelo da [Bíblia](https://github.com/jooemanoel/biblia-simples-mobile) e do [Aulas](https://github.com/jooemanoel/aulas-mobile), na cor do Contos. **Barra superior:** início, categoria e conto (cada seletor abre uma janela, então dá para trocar de conto sem voltar às listas). **Barra inferior:** tamanho da letra, maiúsculas, tema e conto anterior/próximo.
 - A tela inicial mostra só as **categorias**; os contos aparecem depois de escolher uma. A ordem e os nomes vêm do [categorias.json](https://github.com/jooemanoel/contos/blob/main/categorias.json) do repositório contos.
 - Leitura com letra **Atkinson Hyperlegible**, botões **A− / A+** (7 tamanhos), opção de **MAIÚSCULAS** (letra de forma) e tema do aparelho, claro, sépia ou escuro.
 - Ilustrações em traço (SVG) que acompanham o tema: o traço usa a cor do texto e o fundo das figuras usa a cor de fundo.
@@ -22,6 +23,9 @@ GitHub Pages; o app baixa a biblioteca ao abrir e lê tudo **offline**.
     <td align="center"><img src="docs/prints/ilustracao.png" width="220" alt="Ilustração da fada madrinha no meio do texto da Gata Borralheira"><br>Ilustração no meio do texto</td>
     <td align="center"><img src="docs/prints/maiusculas.png" width="220" alt="Texto em letras maiúsculas"><br>MAIÚSCULAS (letra de forma)</td>
     <td align="center"><img src="docs/prints/escuro.png" width="220" alt="A mesma ilustração no tema escuro"><br>Tema escuro</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/prints/janela.png" width="220" alt="Janela com os contos da categoria, aberta pela barra superior"><br>Escolha do conto pela barra superior</td>
   </tr>
 </table>
 
@@ -70,10 +74,12 @@ Depois, `npm prune` (não deixe esses pacotes no `package.json`).
 ## Estrutura
 
 ```
-App.js                        fontes, categorias → contos → leitura, busca da biblioteca ao abrir
+App.js                        barras e janelas, categorias → contos → leitura, busca da biblioteca ao abrir
+src/componentes/Barra*.js     barras superior (início, categoria, conto) e inferior (letra, tema, anterior/próximo)
+src/componentes/Janela.js     janela de escolha; Seletores.js tem as listas de categorias e contos
 src/telas/Inicio.js           continuar lendo e as categorias
 src/telas/Categoria.js        contos da categoria, cartões com a capa
-src/telas/Leitura.js          texto + ilustrações, A−/A+, maiúsculas, tema, posição da leitura
+src/telas/Leitura.js          texto + ilustrações, perguntas, posição da leitura
 src/estado/preferencias.js    contexto com preferências e progresso (gravados em arquivo)
 src/servicos/armazenamento.js biblioteca (Pages + embutida), preferências, progresso
 src/servicos/arquivos(.web).js leitura/gravação de JSON (arquivo no celular, localStorage no web)
