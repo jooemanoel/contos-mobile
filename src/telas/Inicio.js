@@ -1,17 +1,17 @@
-// Tela inicial: "continuar lendo" e as categorias. Os contos só aparecem depois de escolher
+// Tela inicial: "continuar lendo" e as categorias, separadas por grupo. Os contos só aparecem depois de escolher
 // uma categoria (telas/Categoria.js), para cada família ir direto ao que quer ler.
 import { useMemo } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
+import { Pressable, SectionList, Text, View } from "react-native";
 import AvisoAtualizacao from "../componentes/AvisoAtualizacao";
 import { Botao, Ilustracao, Mensagem, Progresso } from "../componentes/basicos";
 import { usePreferencias } from "../estado/preferencias";
 import { useEstilos } from "../estilos";
-import { agruparPorCategoria, descreverCategoria } from "../nucleo/texto.js";
+import { agruparPorCategoria, agruparPorGrupo, descreverCategoria } from "../nucleo/texto.js";
 
 export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar, aoAbrir, aoAbrirCategoria }) {
   const { e, cores, t } = useEstilos();
   const { progresso } = usePreferencias();
-  const secoes = useMemo(() => agruparPorCategoria(biblioteca), [biblioteca]);
+  const grupos = useMemo(() => agruparPorGrupo(agruparPorCategoria(biblioteca)).map((g) => ({ key: g.nome ?? "sem-grupo", nome: g.nome, data: g.secoes })), [biblioteca]);
 
   const ultimo = biblioteca.contos.find((c) => c.id === progresso.ultimo);
   const pUltimo = ultimo ? progresso.contos[ultimo.id] : null;
@@ -33,7 +33,7 @@ export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar,
           <Progresso fracao={pUltimo.fracao} />
         </Pressable>
       ) : null}
-      {secoes.length ? <Text style={[e.titulo, { marginTop: 12, marginBottom: 14 }]}>{t("O que vamos ler hoje?")}</Text> : null}
+      {grupos.length ? <Text style={[e.titulo, { marginTop: 12, marginBottom: 6 }]}>{t("O que vamos ler hoje?")}</Text> : null}
     </View>
   );
 
@@ -44,7 +44,7 @@ export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar,
     </View>
   );
 
-  const rodape = secoes.length ? (
+  const rodape = grupos.length ? (
     <View style={{ marginTop: 24, gap: 12, alignItems: "flex-start" }}>
       <Text style={e.textoSuave}>Ao todo, {descreverCategoria(biblioteca.contos, progresso)}</Text>
       <Botao secundario titulo={atualizando ? "Buscando..." : "Buscar contos novos"} desativado={atualizando} onPress={aoAtualizar} />
@@ -52,13 +52,23 @@ export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar,
   ) : null;
 
   return (
-    <FlatList
-      data={secoes}
+    <SectionList
+      sections={grupos}
+      stickySectionHeadersEnabled={false}
       keyExtractor={(s) => s.categoria.id}
       contentContainerStyle={e.pagina}
       ListHeaderComponent={cabecalho}
       ListEmptyComponent={vazio}
       ListFooterComponent={rodape}
+      renderSectionHeader={({ section }) =>
+        section.nome ? (
+          <Text accessibilityRole="header" style={[e.grupo, { marginTop: 14, marginBottom: 8, marginHorizontal: 4 }]}>
+            {section.nome.toLocaleUpperCase("pt-BR")}
+          </Text>
+        ) : (
+          <View style={{ height: 8 }} />
+        )
+      }
       renderItem={({ item }) => <CartaoCategoria secao={item} progresso={progresso} aoAbrir={() => aoAbrirCategoria(item.categoria.id)} />}
     />
   );

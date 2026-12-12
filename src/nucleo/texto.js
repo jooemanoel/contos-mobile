@@ -45,6 +45,21 @@ export function agruparPorCategoria(biblioteca) {
     .filter((s) => s.contos.length > 0);
 }
 
+/**
+ * Junta as seções por grupo ("Ciência" → Corpo humano, Como funciona, Bichos de verdade), na
+ * ordem em que aparecem. Sem o campo "grupo" (biblioteca antiga), o nome do grupo é null.
+ */
+export function agruparPorGrupo(secoes) {
+  const grupos = [];
+  for (const s of secoes) {
+    const nome = s.categoria.grupo ?? null;
+    const grupo = grupos.find((g) => g.nome === nome);
+    if (grupo) grupo.secoes.push(s);
+    else grupos.push({ nome, secoes: [s] });
+  }
+  return grupos;
+}
+
 /** "20 contos · 3 lidos" (sem a segunda parte se nenhum foi lido). */
 export function descreverCategoria(contos, progresso) {
   const lidos = contos.filter((c) => progresso?.contos?.[c.id]?.lido).length;

@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FONTE_NEGRITO, useEstilos } from "../estilos";
 import BotaoIcone from "./BotaoIcone";
 
+export const LARGURA_JANELA = 640;
 const LARGURA_CENTRALIZADA = 700;
 
 export default function Janela({ titulo, aberta, aoFechar, children }) {
@@ -35,7 +36,7 @@ export default function Janela({ titulo, aberta, aoFechar, children }) {
 
 const estilos = StyleSheet.create({
   fundo: { flex: 1, justifyContent: "flex-end", alignItems: "center" },
-  janela: { width: "100%", maxWidth: 640, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", elevation: 24 },
+  janela: { width: "100%", maxWidth: LARGURA_JANELA, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden", elevation: 24 },
   cabecalho: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: 10, paddingBottom: 6, paddingLeft: 20, paddingRight: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   titulo: { flex: 1, fontFamily: FONTE_NEGRITO, fontSize: 18 },
 });

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   agruparPorCategoria,
+  agruparPorGrupo,
   bibliotecaValida,
   descreverCategoria,
   descreverConto,
@@ -48,6 +49,14 @@ test("tamanho e tema", () => {
 test("agruparPorCategoria mantém a ordem e omite categorias vazias", () => {
   const s = agruparPorCategoria(BIB);
   assert.deepEqual(s.map((x) => [x.categoria.id, x.contos.map((c) => c.id)]), [["a", ["a1", "a2"]], ["b", ["b1"]]]);
+});
+
+test("agruparPorGrupo junta as categorias do mesmo grupo e aceita biblioteca sem grupos", () => {
+  const secao = (id, grupo) => ({ categoria: { id, nome: id, grupo }, contos: [] });
+  const resumo = (secoes) => agruparPorGrupo(secoes).map((g) => [g.nome, g.secoes.map((s) => s.categoria.id)]);
+  assert.deepEqual(resumo([secao("corpo", "Ciência"), secao("fadas", "Contos"), secao("bichos", "Ciência")]), [["Ciência", ["corpo", "bichos"]], ["Contos", ["fadas"]]]);
+  assert.deepEqual(resumo([secao("a"), secao("b")]), [[null, ["a", "b"]]]);
+  assert.deepEqual(resumo([]), []);
 });
 
 test("descreverCategoria conta os contos e os lidos", () => {

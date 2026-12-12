@@ -5,7 +5,7 @@ Os contos ficam no repositório [contos](https://github.com/jooemanoel/contos) e
 GitHub Pages; o app baixa a biblioteca ao abrir e lê tudo **offline**.
 
 - Visual no modelo da [Bíblia](https://github.com/jooemanoel/biblia-simples-mobile) e do [Aulas](https://github.com/jooemanoel/aulas-mobile), na cor do Contos. **Barra superior:** início, categoria e conto (cada seletor abre uma janela, então dá para trocar de conto sem voltar às listas). **Barra inferior:** tamanho da letra, maiúsculas, tema e conto anterior/próximo.
-- A tela inicial mostra só as **categorias**; os contos aparecem depois de escolher uma. A ordem e os nomes vêm do [categorias.json](https://github.com/jooemanoel/contos/blob/main/categorias.json) do repositório contos.
+- A tela inicial mostra só as **categorias**, separadas por grupo (Pessoas, Ciência, Contos e lendas, Religião); os contos aparecem depois de escolher uma. A janela de categorias da barra superior usa os mesmos grupos, como os livros da Bíblia por testamento. A ordem, os nomes e os grupos vêm do [categorias.json](https://github.com/jooemanoel/contos/blob/main/categorias.json) do repositório contos.
 - Leitura com letra **Atkinson Hyperlegible**, botões **A− / A+** (7 tamanhos), opção de **MAIÚSCULAS** (letra de forma) e tema do aparelho, claro, sépia ou escuro.
 - Ilustrações em traço (SVG) que acompanham o tema: o traço usa a cor do texto e o fundo das figuras usa a cor de fundo.
 - Guarda onde a leitura parou, mostra "Continuar lendo" e marca os contos lidos.
@@ -15,7 +15,7 @@ GitHub Pages; o app baixa a biblioteca ao abrir e lê tudo **offline**.
 
 <table>
   <tr>
-    <td align="center"><img src="docs/prints/categorias.png" width="220" alt="Tela inicial com as categorias"><br>Tela inicial: categorias</td>
+    <td align="center"><img src="docs/prints/categorias.png" width="220" alt="Tela inicial com as categorias separadas por grupo"><br>Tela inicial: categorias por grupo</td>
     <td align="center"><img src="docs/prints/contos.png" width="220" alt="Contos da categoria Contos de fadas"><br>Contos da categoria</td>
     <td align="center"><img src="docs/prints/leitura-sepia.png" width="220" alt="Início do conto A ovelha perdida no tema sépia"><br>Leitura (tema sépia)</td>
   </tr>
@@ -25,7 +25,7 @@ GitHub Pages; o app baixa a biblioteca ao abrir e lê tudo **offline**.
     <td align="center"><img src="docs/prints/escuro.png" width="220" alt="A mesma ilustração no tema escuro"><br>Tema escuro</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/prints/janela.png" width="220" alt="Janela com os contos da categoria, aberta pela barra superior"><br>Escolha do conto pela barra superior</td>
+    <td align="center"><img src="docs/prints/janela.png" width="220" alt="Janela com as categorias por grupo, aberta pela barra superior"><br>Escolha da categoria pela barra superior</td>
   </tr>
 </table>
 

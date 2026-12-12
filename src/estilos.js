@@ -129,6 +129,7 @@ function criarEstilos(c, tamanho) {
       pagina: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 48, width: "100%", maxWidth: LARGURA, alignSelf: "center" },
       titulo: { color: c.texto, fontSize: 24, fontWeight: "700", lineHeight: 30 },
       secao: { color: c.texto, fontSize: 19, fontWeight: "700", marginTop: 22, marginBottom: 8 },
+      grupo: { color: c.destaque, fontSize: 13, lineHeight: 18, fontWeight: "700", letterSpacing: 0.8 },
       texto: { color: c.texto, fontSize: 16, lineHeight: 23 },
       textoSuave: { color: c.textoSuave, fontSize: 14, lineHeight: 20 },
       itemTitulo: { color: c.texto, ...letra(17), fontWeight: "700" },

@@ -13,7 +13,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import BarraInferior from "./src/componentes/BarraInferior";
 import BarraSuperior from "./src/componentes/BarraSuperior";
 import Janela from "./src/componentes/Janela";
-import { ListaCategorias, ListaContos } from "./src/componentes/Seletores";
+import { GradeCategorias, ListaContos } from "./src/componentes/Seletores";
 import { ProvedorPreferencias, usePreferencias } from "./src/estado/preferencias";
 import { FONTE, FONTE_NEGRITO, useEstilos } from "./src/estilos";
 import { agruparPorCategoria, vizinhosDaCategoria } from "./src/nucleo/texto.js";
@@ -158,7 +158,7 @@ function Aplicativo() {
       <BarraInferior anterior={anterior} proximo={proximo} aoAbrir={abrir} />
 
       <Janela titulo={janela === "conto" ? (secaoJanela?.categoria.nome ?? "") : "Categorias"} aberta={janela !== null} aoFechar={fecharJanela}>
-        {janela === "categoria" ? <ListaCategorias secoes={secoes} progresso={progresso} atual={secao?.categoria.id} aoEscolher={escolherCategoria} /> : null}
+        {janela === "categoria" ? <GradeCategorias secoes={secoes} progresso={progresso} atual={secao?.categoria.id} aoEscolher={escolherCategoria} /> : null}
         {janela === "conto" && secaoJanela ? <ListaContos contos={secaoJanela.contos} progresso={progresso} atual={conto?.id} aoEscolher={escolherConto} /> : null}
       </Janela>
     </View>
