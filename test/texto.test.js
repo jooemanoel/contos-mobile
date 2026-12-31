@@ -8,11 +8,14 @@ import {
   descreverConto,
   exibir,
   fracaoRolagem,
+  imagensDaBiblioteca,
   limitarTamanho,
+  proporcaoIlustracao,
   proporcaoSvg,
   proximoTema,
   svgDoTema,
   TAMANHOS,
+  urlImagem,
   vizinhosDaCategoria,
 } from "../src/nucleo/texto.js";
 
@@ -85,4 +88,26 @@ test("bibliotecaValida", () => {
   assert.equal(bibliotecaValida(BIB), true);
   assert.equal(bibliotecaValida({ versao: "x", categorias: [], contos: [{ id: 1 }] }), false);
   assert.equal(bibliotecaValida(null), false);
+});
+
+test("proporcaoIlustracao, urlImagem e imagensDaBiblioteca", () => {
+  assert.equal(proporcaoIlustracao('<svg viewBox="0 0 400 300"/>'), 400 / 300);
+  assert.equal(proporcaoIlustracao({ arquivo: "img/x/capa.webp", proporcao: 1.333 }), 1.333);
+  assert.equal(urlImagem("img/x/capa.webp", "https://exemplo.com/v2/"), "https://exemplo.com/v2/img/x/capa.webp");
+  assert.equal(urlImagem("/img/x/1.webp", "https://exemplo.com/v2"), "https://exemplo.com/v2/img/x/1.webp");
+
+  const bib = {
+    contos: [
+      conto("a", "cat", {
+        capa: { arquivo: "img/a/capa-1.webp", miniatura: "img/a/capa-mini-1.webp", proporcao: 1.333 },
+        blocos: [{ tipo: "paragrafo", texto: "Oi" }, { tipo: "imagem", imagem: { arquivo: "img/a/1-1.webp", proporcao: 1.5 } }],
+      }),
+      conto("b", "cat", {
+        capa: "<svg/>",
+        blocos: [{ tipo: "imagem", svg: "<svg/>" }],
+      }),
+    ],
+  };
+  assert.deepEqual(imagensDaBiblioteca(bib), ["img/a/capa-1.webp", "img/a/1-1.webp"]);
+  assert.deepEqual(imagensDaBiblioteca(bib, { incluirMiniaturas: true }), ["img/a/capa-1.webp", "img/a/capa-mini-1.webp", "img/a/1-1.webp"]);
 });

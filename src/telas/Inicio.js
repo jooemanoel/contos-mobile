@@ -1,17 +1,34 @@
 // Tela inicial: "continuar lendo" e as categorias, separadas por grupo. Os contos só aparecem depois de escolher
 // uma categoria (telas/Categoria.js), para cada família ir direto ao que quer ler.
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, SectionList, Text, View } from "react-native";
 import AvisoAtualizacao from "../componentes/AvisoAtualizacao";
 import { Botao, Ilustracao, Mensagem, Progresso } from "../componentes/basicos";
 import { usePreferencias } from "../estado/preferencias";
 import { useEstilos } from "../estilos";
-import { agruparPorCategoria, agruparPorGrupo, descreverCategoria } from "../nucleo/texto.js";
+import { agruparPorCategoria, agruparPorGrupo, descreverCategoria, imagensDaBiblioteca } from "../nucleo/texto.js";
+import { baixarTodasImagens } from "../servicos/armazenamento";
 
 export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar, aoAbrir, aoAbrirCategoria }) {
   const { e, cores, t } = useEstilos();
   const { progresso } = usePreferencias();
+  const [baixandoImagens, setBaixandoImagens] = useState(null); // { feitos, total } ou null
+  const [avisoImagens, setAvisoImagens] = useState(null);
   const grupos = useMemo(() => agruparPorGrupo(agruparPorCategoria(biblioteca)).map((g) => ({ key: g.nome ?? "sem-grupo", nome: g.nome, data: g.secoes })), [biblioteca]);
+  const totalImagens = useMemo(() => imagensDaBiblioteca(biblioteca, { incluirMiniaturas: true }).length, [biblioteca]);
+
+  const baixarImagens = async () => {
+    setAvisoImagens(null);
+    setBaixandoImagens({ feitos: 0, total: totalImagens });
+    try {
+      const r = await baixarTodasImagens(biblioteca, (feitos, total) => setBaixandoImagens({ feitos, total }));
+      if (r.falhas === 0) setAvisoImagens({ tipo: "ok", texto: `Todas as ${r.feitos} imagens foram guardadas para ler sem internet.` });
+      else if (r.feitos > 0) setAvisoImagens({ tipo: "aviso", texto: `${r.feitos} de ${r.total} imagens guardadas. Tente novamente com internet para completar.` });
+      else setAvisoImagens({ tipo: "aviso", texto: "Não deu para baixar as imagens agora. Está sem internet?" });
+    } finally {
+      setBaixandoImagens(null);
+    }
+  };
 
   const ultimo = biblioteca.contos.find((c) => c.id === progresso.ultimo);
   const pUltimo = ultimo ? progresso.contos[ultimo.id] : null;
@@ -47,7 +64,18 @@ export default function Inicio({ biblioteca, mensagem, atualizando, aoAtualizar,
   const rodape = grupos.length ? (
     <View style={{ marginTop: 24, gap: 12, alignItems: "flex-start" }}>
       <Text style={e.textoSuave}>Ao todo, {descreverCategoria(biblioteca.contos, progresso)}</Text>
-      <Botao secundario titulo={atualizando ? "Buscando..." : "Buscar contos novos"} desativado={atualizando} onPress={aoAtualizar} />
+      <View style={e.linha}>
+        <Botao secundario titulo={atualizando ? "Buscando..." : "Buscar contos novos"} desativado={atualizando} onPress={aoAtualizar} />
+        {totalImagens > 0 ? (
+          <Botao
+            secundario
+            titulo={baixandoImagens ? `Baixando (${baixandoImagens.feitos}/${baixandoImagens.total})...` : "Baixar todas as imagens"}
+            desativado={!!baixandoImagens}
+            onPress={baixarImagens}
+          />
+        ) : null}
+      </View>
+      {avisoImagens ? <Mensagem tipo={avisoImagens.tipo}>{avisoImagens.texto}</Mensagem> : null}
     </View>
   ) : null;
 
@@ -87,7 +115,7 @@ function CartaoCategoria({ secao, progresso, aoAbrir }) {
       style={({ pressed }) => [e.cartaoConto, { opacity: pressed ? 0.85 : 1 }]}
     >
       <View style={{ borderRadius: 10, overflow: "hidden", borderWidth: 1, borderColor: cores.borda }}>
-        <Ilustracao svg={contos[0].capa} largura={104} fundo={cores.superficie} />
+        <Ilustracao conteudo={contos[0].capa} largura={104} fundo={cores.superficie} miniatura />
       </View>
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={e.itemTitulo}>{t(categoria.nome)}</Text>

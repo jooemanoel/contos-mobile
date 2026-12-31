@@ -1,8 +1,12 @@
 // Componentes simples reutilizados nas telas.
-import { Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { useEstilos } from "../estilos";
-import { proporcaoSvg, svgDoTema } from "../nucleo/texto.js";
+import miniaturasEmbutidas from "../miniaturas";
+import { proporcaoIlustracao, svgDoTema } from "../nucleo/texto.js";
+import { urlDaImagem } from "../servicos/armazenamento";
 
 export function Botao({ titulo, onPress, secundario, desativado, estilo, rotuloAcessivel }) {
   const { e } = useEstilos();
@@ -32,21 +36,54 @@ export function Mensagem({ tipo = "erro", children }) {
 }
 
 /**
- * Ilustração em SVG: o traço sai na cor do texto e o fundo das figuras na cor de fundo,
- * então o mesmo desenho funciona nos temas claro, sépia e escuro.
+ * Ilustração híbrida: aceita tanto pintura WebP ({ arquivo, proporcao, miniatura }) quanto
+ * SVG em texto (usado durante a migração). No tema escuro, pinturas recebem um leve véu
+ * escuro para não ofuscar a leitura.
  */
-export function Ilustracao({ svg, descricao, largura, fundo }) {
-  const { cores } = useEstilos();
-  const proporcao = proporcaoSvg(svg);
+export function Ilustracao({ conteudo, svg, imagem, descricao, largura, fundo, miniatura = false }) {
+  const { cores, e } = useEstilos();
+  const [erro, setErro] = useState(false);
+  const img = imagem ?? (conteudo && typeof conteudo === "object" ? conteudo : null);
+  const xml = svg ?? (typeof conteudo === "string" ? conteudo : null);
+  const proporcao = proporcaoIlustracao(img ?? xml);
   const corFundo = fundo ?? cores.fundo;
+  const tamanho = largura ? { width: largura, height: largura / proporcao } : { width: "100%", aspectRatio: proporcao };
+
+  if (img) {
+    const caminho = miniatura && img.miniatura ? img.miniatura : img.arquivo;
+    const fonte = miniaturasEmbutidas[caminho] ?? { uri: urlDaImagem(caminho) };
+    const raio = largura ? 0 : 12;
+    return (
+      <View
+        accessible={!!descricao}
+        accessibilityRole={descricao ? "image" : undefined}
+        accessibilityLabel={descricao}
+        style={[tamanho, { borderRadius: raio, overflow: "hidden", backgroundColor: cores.superficie2 }]}
+      >
+        {erro ? (
+          <View style={{ flex: 1, padding: 12, alignItems: "center", justifyContent: "center" }}>
+            <Text style={[e.textoSuave, { textAlign: "center" }]} numberOfLines={largura ? 2 : 4}>
+              {descricao || "Ilustração disponível com internet"}
+            </Text>
+          </View>
+        ) : (
+          <>
+            <Image source={fonte} contentFit="cover" cachePolicy="disk" transition={200} onError={() => setErro(true)} style={{ width: "100%", height: "100%" }} />
+            {cores.escuro ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.14)" }]} /> : null}
+          </>
+        )}
+      </View>
+    );
+  }
+
   return (
     <View
       accessible={!!descricao}
       accessibilityRole={descricao ? "image" : undefined}
       accessibilityLabel={descricao}
-      style={largura ? { width: largura, height: largura / proporcao } : { width: "100%", aspectRatio: proporcao }}
+      style={tamanho}
     >
-      <SvgXml xml={svgDoTema(svg, corFundo)} color={cores.texto} width="100%" height="100%" />
+      <SvgXml xml={svgDoTema(xml, corFundo)} color={cores.texto} width="100%" height="100%" />
     </View>
   );
 }

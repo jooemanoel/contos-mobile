@@ -7,12 +7,40 @@
 // (pequeno, diz a versão e o nome do arquivo), e só se a versão mudou, a biblioteca.
 // O app também traz uma biblioteca embutida (src/biblioteca.json), usada até a primeira
 // atualização, para funcionar sem internet desde a instalação.
+import { Image } from "expo-image";
 import embutida from "../biblioteca.json";
-import { TAMANHO_PADRAO, bibliotecaValida } from "../nucleo/texto.js";
+import { TAMANHO_PADRAO, bibliotecaValida, imagensDaBiblioteca, urlImagem } from "../nucleo/texto.js";
 import { gravarJSON, lerJSON } from "./arquivos";
 
-export const URL_BASE = "https://jooemanoel.github.io/contos";
+export const URL_BASE = "https://jooemanoel.github.io/contos/v2";
 const TEMPO_LIMITE_MS = 20000;
+
+export function urlDaImagem(arquivo) {
+  return urlImagem(arquivo, URL_BASE);
+}
+
+/**
+ * Baixa todas as pinturas da biblioteca para o cache em disco do expo-image, em pequenos
+ * lotes, avisando o progresso (feitos, total). Devolve { feitos, total, falhas }.
+ */
+export async function baixarTodasImagens(biblioteca, aoProgresso) {
+  const arquivos = imagensDaBiblioteca(biblioteca, { incluirMiniaturas: true });
+  const total = arquivos.length;
+  let feitos = 0;
+  let falhas = 0;
+  aoProgresso?.(0, total);
+  const LOTE = 6;
+  for (let i = 0; i < total; i += LOTE) {
+    const urls = arquivos.slice(i, i + LOTE).map(urlDaImagem);
+    const resultados = await Promise.all(urls.map((u) => Image.prefetch(u, "disk").catch(() => false)));
+    for (const ok of resultados) {
+      if (ok) feitos++;
+      else falhas++;
+    }
+    aoProgresso?.(feitos + falhas, total);
+  }
+  return { feitos, total, falhas };
+}
 
 const ARQUIVO_BIBLIOTECA = "biblioteca.json";
 const ARQUIVO_PREFERENCIAS = "preferencias.json";

@@ -52,7 +52,7 @@ function CartaoConto({ conto, p, aoAbrir }) {
       style={({ pressed }) => [e.cartaoConto, { opacity: pressed ? 0.85 : 1 }]}
     >
       <View style={{ borderRadius: 10, overflow: "hidden", borderWidth: 1, borderColor: cores.borda }}>
-        <Ilustracao svg={conto.capa} largura={104} fundo={cores.superficie} />
+        <Ilustracao conteudo={conto.capa} largura={104} fundo={cores.superficie} miniatura />
       </View>
       <View style={{ flex: 1, gap: 3 }}>
         <Text style={e.itemTitulo}>{t(conto.titulo)}</Text>

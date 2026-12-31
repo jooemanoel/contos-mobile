@@ -38,6 +38,32 @@ export function proporcaoSvg(svg) {
   return l > 0 && a > 0 ? l / a : 400 / 260;
 }
 
+/** Proporção de uma ilustração (SVG em texto ou pintura { arquivo, proporcao }). */
+export function proporcaoIlustracao(ilustracao) {
+  if (ilustracao && typeof ilustracao === "object") return ilustracao.proporcao > 0 ? ilustracao.proporcao : 400 / 260;
+  return proporcaoSvg(ilustracao);
+}
+
+/** Monta a URL completa de uma pintura relativa (ex.: "img/davi/capa-abc.webp"). */
+export function urlImagem(arquivo, base) {
+  return `${String(base).replace(/\/+$/, "")}/${String(arquivo).replace(/^\/+/, "")}`;
+}
+
+/** Lista de caminhos únicos de pinturas WebP da biblioteca (capas + cenas). */
+export function imagensDaBiblioteca(biblioteca, { incluirMiniaturas = false } = {}) {
+  const set = new Set();
+  for (const c of biblioteca?.contos ?? []) {
+    if (c.capa && typeof c.capa === "object") {
+      if (c.capa.arquivo) set.add(c.capa.arquivo);
+      if (incluirMiniaturas && c.capa.miniatura) set.add(c.capa.miniatura);
+    }
+    for (const b of c.blocos ?? []) {
+      if (b.tipo === "imagem" && b.imagem?.arquivo) set.add(b.imagem.arquivo);
+    }
+  }
+  return [...set];
+}
+
 /** Lista com uma seção por categoria (na ordem da biblioteca), só as que têm contos. */
 export function agruparPorCategoria(biblioteca) {
   return (biblioteca?.categorias ?? [])

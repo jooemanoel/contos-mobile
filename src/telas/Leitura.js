@@ -79,7 +79,7 @@ export default function Leitura({ conto, nomeCategoria, proximo, aoVoltar, aoAbr
         scrollEventThrottle={200}
       >
         <View style={{ marginTop: 8 }}>
-          <Ilustracao svg={conto.capa} />
+          <Ilustracao conteudo={conto.capa} />
         </View>
         <Text style={e.leituraTitulo} accessibilityRole="header">
           {t(conto.titulo)}
@@ -159,7 +159,7 @@ function Bloco({ bloco, t }) {
   if (bloco.tipo === "imagem")
     return (
       <View style={{ marginTop: Math.round(tamanho * 1.2), marginBottom: 4 }}>
-        <Ilustracao svg={bloco.svg} descricao={bloco.descricao} />
+        <Ilustracao conteudo={bloco.imagem ?? bloco.svg} descricao={bloco.descricao} />
       </View>
     );
   return null;
